@@ -4,13 +4,10 @@
  */
 package Reservas;
 import Datos.Conexion;
-import java.sql.*;                 // <-- IMPORTA ResultSet, PreparedStatement, Timestamp, etc.
+import java.sql.*;                 
 import java.time.LocalDate;
 import java.util.Scanner;
-/**
- *
- * @author jhan8
- */
+
 public class Control {
     private final Connection conn;
     private final Scanner in = new Scanner(System.in);
@@ -50,7 +47,6 @@ public class Control {
         System.out.print("Seleccione una opción: ");
     }
 
-    // 1) Mostrar TODOS los vuelos + asientos disponibles (solo libres de reservas Confirmadas)
     void mostrarVuelos() {
         String sql =
             "SELECT v.id_vuelo, v.numero_vuelo, v.origen, v.destino, v.fecha_salida, v.hora_salida,\n" +
@@ -87,7 +83,6 @@ public class Control {
         }
     }
 
-    // 2) Registrar PASAJERO con columnas reales de tu tabla (no existen email/telefono)
     void registrarPasajero() {
         try {
             System.out.print("Nombre: ");
@@ -125,7 +120,6 @@ public class Control {
         }
     }
 
-    // 3) Registrar RESERVA: busca un asiento libre y llama a tu SP sp_CrearReserva
     void registrarReserva() {
         try {
             System.out.print("ID pasajero: ");
@@ -135,7 +129,6 @@ public class Control {
             System.out.print("Método de pago (Tarjeta Crédito/Tarjeta Débito/PayPal/Transferencia): ");
             String metodo = in.nextLine().trim();
 
-            // Buscar un asiento libre (que no esté Confirmado en Reserva)
             int idAsiento = -1;
             String qAsiento =
                 "SELECT TOP 1 a.id_asiento\n" +
@@ -158,7 +151,6 @@ public class Control {
                 return;
             }
 
-            // Usar tu procedimiento almacenado (maneja transacción, precio y pago)
             try (CallableStatement cs = conn.prepareCall("{CALL sp_CrearReserva(?,?,?,?)}")) {
                 cs.setInt(1, idPasajero);
                 cs.setInt(2, idVuelo);
@@ -174,7 +166,12 @@ public class Control {
                     }
                 }
             }
-        } 
+        } catch (NumberFormatException e) {
+            System.err.println("Entrada inválida. Debes digitar números para los IDs.");
+        } catch (SQLException e) {
+            System.err.println("Error al crear la reserva: " + e.getMessage());
+        }
     }
     
 }
+
